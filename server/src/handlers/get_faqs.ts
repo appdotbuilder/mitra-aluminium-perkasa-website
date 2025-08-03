@@ -1,11 +1,25 @@
 
+import { db } from '../db';
+import { faqsTable } from '../db/schema';
 import { type Language, type FAQ } from '../schema';
+import { eq, asc } from 'drizzle-orm';
 
 export async function getFAQs(language: Language, serviceId?: number): Promise<FAQ[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching FAQs from the database.
-    // Should support filtering by service_id if provided
-    // Should return FAQs with localized content based on language parameter
-    // Should be ordered by sort_order
-    return Promise.resolve([] as FAQ[]);
+  try {
+    const baseQuery = db.select().from(faqsTable);
+    
+    const results = serviceId !== undefined
+      ? await baseQuery
+          .where(eq(faqsTable.service_id, serviceId))
+          .orderBy(asc(faqsTable.sort_order))
+          .execute()
+      : await baseQuery
+          .orderBy(asc(faqsTable.sort_order))
+          .execute();
+
+    return results;
+  } catch (error) {
+    console.error('FAQ retrieval failed:', error);
+    throw error;
+  }
 }
